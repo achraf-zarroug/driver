@@ -8,9 +8,6 @@ import vanImg from '../assets/images/fleet-van.jpg'
 export const PHONE_DISPLAY = '01 59 17 61 61'
 export const PHONE_TEL_URL = 'tel:+33159176161'
 
-// Numéro WhatsApp utilisé pour la réception des réservations du formulaire (+33 7 80 94 19 64)
-export const WHATSAPP_NUMBER = '33780941964'
-
 // Informations légales (obligatoires en France pour la conformité Google Ads)
 export const LEGAL_INFO = {
   companyName: 'Taxi Paris & Banlieue',
@@ -21,6 +18,24 @@ export const LEGAL_INFO = {
 
 export const HERO_IMAGE = heroImg
 export const LOGO_IMAGE = logoTaxiImg
+
+export const COUNTRY_CODES = [
+  { code: '+33', label: '🇫🇷 +33', country: 'France' },
+  { code: '+32', label: '🇧🇪 +32', country: 'Belgique' },
+  { code: '+41', label: '🇨🇭 +41', country: 'Suisse' },
+  { code: '+44', label: '🇬🇧 +44', country: 'Royaume-Uni' },
+  { code: '+1', label: '🇺🇸 +1', country: 'USA / Canada' },
+  { code: '+49', label: '🇩🇪 +49', country: 'Allemagne' },
+  { code: '+34', label: '🇪🇸 +34', country: 'Espagne' },
+  { code: '+39', label: '🇮🇹 +39', country: 'Italie' },
+  { code: '+31', label: '🇳🇱 +31', country: 'Pays-Bas' },
+  { code: '+352', label: '🇱🇺 +352', country: 'Luxembourg' },
+  { code: '+212', label: '🇲🇦 +212', country: 'Maroc' },
+  { code: '+213', label: '🇩🇿 +213', country: 'Algérie' },
+  { code: '+216', label: '🇹🇳 +216', country: 'Tunisie' },
+  { code: '+971', label: '🇦🇪 +971', country: 'Émirats' },
+  { code: '+966', label: '🇸🇦 +966', country: 'Arabie Saoudite' },
+]
 
 export const VEHICLES = [
   {
@@ -45,34 +60,3 @@ export const VEHICLES = [
     image: vanImg,
   },
 ]
-
-function formatDateFr(isoDate) {
-  if (!isoDate) return ''
-  const [y, m, d] = isoDate.split('-')
-  return y && m && d ? `${d}/${m}/${y}` : isoDate
-}
-
-export function buildWhatsAppUrl({
-  clientName,
-  clientPhone,
-  pickupAddress,
-  dropoffAddress,
-  pickupDate,
-  pickupTime,
-  vehicleId,
-}) {
-  const vehicle = VEHICLES.find((v) => v.id === vehicleId) || VEHICLES[0]
-
-  const message = [
-    'Bonjour, je souhaite réserver un Taxi (Paris / Banlieue) :',
-    '',
-    `Nom du client : ${(clientName || '').trim()}`,
-    `Téléphone du client : ${(clientPhone || '').trim()}`,
-    `Type de véhicule : ${vehicle.label} (${vehicle.models})`,
-    `Adresse de récupération : ${(pickupAddress || '').trim()}`,
-    `Adresse de destination : ${(dropoffAddress || '').trim()}`,
-    `Date et heure de récupération : ${formatDateFr(pickupDate)} à ${pickupTime || ''}`,
-  ].join('\n')
-
-  return `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`
-}
