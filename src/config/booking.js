@@ -3,13 +3,14 @@ import normalCarImg from '../assets/images/fleet-normale.jpg'
 import luxuryCarImg from '../assets/images/fleet-luxe.jpg'
 import vanImg from '../assets/images/fleet-van.jpg'
 
-// Remplacez par votre numéro WhatsApp (format international sans '+' ni espaces)
-export const WHATSAPP_NUMBER = '33612345678'
-export const HERO_IMAGE = heroImg
+// Numéro d'appel téléphonique direct (affichage français + lien international universel)
+export const PHONE_DISPLAY = '01 59 17 61 61'
+export const PHONE_TEL_URL = 'tel:+33159176161'
 
-export const DIRECT_WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  '🚕 Bonjour, je souhaite commander un Taxi à Paris maintenant.'
-)}`
+// Numéro WhatsApp utilisé uniquement pour l'envoi du formulaire de réservation (format international sans '+' ni espaces)
+export const WHATSAPP_NUMBER = '33612345678'
+
+export const HERO_IMAGE = heroImg
 
 export const VEHICLES = [
   {
@@ -39,7 +40,7 @@ export function buildWhatsAppUrl({ clientName, pickupAddress, dropoffAddress, ve
   const vehicle = VEHICLES.find((v) => v.id === vehicleId) || VEHICLES[0]
 
   const message = [
-    '🚕 Bonjour, je souhaite réserver un Taxi à Paris :',
+    '🚕 Bonjour, je souhaite réserver un Taxi (Paris / Banlieue) :',
     '',
     `• Nom du client : ${clientName.trim()}`,
     `• Type de véhicule : ${vehicle.label} (${vehicle.models})`,

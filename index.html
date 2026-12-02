@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Taxi Paris 24/7 — Réservez maintenant ou Appelez maintenant (WhatsApp)</title>
+    <title>Taxi Paris &amp; Banlieue 24/7 — Réservez maintenant ou Appelez le 01 59 17 61 61</title>
     <meta
       name="description"
-      content="Taxi à Paris disponible 24h/24 et 7j/7 (Gares, CDG, Orly). Réservez maintenant votre voiture normale, voiture de luxe ou van en ligne, ou appelez maintenant sur WhatsApp."
+      content="Taxi à Paris et en Banlieue disponible 24h/24 et 7j/7 (Île-de-France, Gares, CDG, Orly). Appelez maintenant au 01 59 17 61 61 ou réservez maintenant votre voiture normale, voiture de luxe ou van."
     />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph (aperçu partages & réseaux) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="Taxi Paris 24/7 — Réservez maintenant | Appelez maintenant" />
+    <meta property="og:title" content="Taxi Paris &amp; Banlieue 24/7 — Réservez maintenant | Appelez le 01 59 17 61 61" />
     <meta
       property="og:description"
-      content="Commandez votre Taxi à Paris 24h/24 : Voiture Normale, Voiture de Luxe ou Van. Réservation immédiate en ligne ou contact direct WhatsApp."
+      content="Commandez votre Taxi à Paris et toute la Banlieue 24h/24 : Voiture Normale, Voiture de Luxe ou Van. Appel direct au 01 59 17 61 61 ou réservation en ligne."
     />
 
     <!-- Données structurées Google Search (TaxiService + CTAs Réservez / Appelez) -->
@@ -24,16 +24,22 @@
       {
         "@context": "https://schema.org",
         "@type": "TaxiService",
-        "name": "Taxi Paris 24/7",
-        "description": "Service de réservation de Taxi à Paris 24h/24 et 7j/7 : voiture normale, voiture de luxe et van.",
-        "areaServed": {
-          "@type": "City",
-          "name": "Paris"
-        },
+        "name": "Taxi Paris & Banlieue 24/7",
+        "description": "Service de réservation de Taxi à Paris et en Banlieue (Île-de-France) 24h/24 et 7j/7 : voiture normale, voiture de luxe et van.",
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Paris"
+          },
+          {
+            "@type": "AdministrativeArea",
+            "name": "Île-de-France (Banlieue parisienne)"
+          }
+        ],
         "provider": {
           "@type": "LocalBusiness",
-          "name": "Taxi Paris 24/7",
-          "telephone": "+33612345678",
+          "name": "Taxi Paris & Banlieue 24/7",
+          "telephone": "+33159176161",
           "openingHours": "Mo-Su 00:00-23:59",
           "address": {
             "@type": "PostalAddress",
@@ -55,7 +61,7 @@
             "name": "Appelez maintenant",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://wa.me/33612345678"
+              "urlTemplate": "tel:+33159176161"
             }
           }
         ]
