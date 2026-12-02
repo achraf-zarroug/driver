@@ -3,28 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Taxi Paris &amp; Banlieue 24/7 — Réservez maintenant ou Appelez le 01 59 17 61 61</title>
+    <title>Taxi Paris &amp; Banlieue 24/7 — Réservation en ligne ou Appel au 01 59 17 61 61</title>
     <meta
       name="description"
-      content="Taxi à Paris et en Banlieue disponible 24h/24 et 7j/7 (Île-de-France, Gares, CDG, Orly). Appelez maintenant au 01 59 17 61 61 ou réservez maintenant votre voiture normale, voiture de luxe ou van."
+      content="Taxi à Paris et en Banlieue disponible 24h/24 et 7j/7 (Île-de-France, Gares, CDG, Orly). Appelez le 01 59 17 61 61 ou réservez votre voiture normale, voiture de luxe ou van."
     />
     <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.taxi2paris.fr/" />
 
-    <!-- Open Graph (aperçu partages & réseaux) -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="Taxi Paris &amp; Banlieue 24/7 — Réservez maintenant | Appelez le 01 59 17 61 61" />
+    <meta property="og:url" content="https://www.taxi2paris.fr/" />
+    <meta property="og:title" content="Taxi Paris &amp; Banlieue 24/7 — Réservation ou Appel au 01 59 17 61 61" />
     <meta
       property="og:description"
-      content="Commandez votre Taxi à Paris et toute la Banlieue 24h/24 : Voiture Normale, Voiture de Luxe ou Van. Appel direct au 01 59 17 61 61 ou réservation en ligne."
+      content="Commandez votre Taxi à Paris et toute la Banlieue 24h/24 : Voiture Normale, Voiture de Luxe ou Van. Appel direct au 01 59 17 61 61."
     />
+    <meta property="og:image" content="https://www.taxi2paris.fr/google-ads-image-1200x628.jpg" />
 
-    <!-- Données structurées Google Search (TaxiService + CTAs Réservez / Appelez) -->
+    <!-- Données structurées Google Search conformes (URLs absolues) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "TaxiService",
         "name": "Taxi Paris & Banlieue 24/7",
+        "url": "https://www.taxi2paris.fr/",
+        "logo": "https://www.taxi2paris.fr/logo-taxi-paris-1200x1200.png",
+        "image": "https://www.taxi2paris.fr/google-ads-image-1200x628.jpg",
         "description": "Service de réservation de Taxi à Paris et en Banlieue (Île-de-France) 24h/24 et 7j/7 : voiture normale, voiture de luxe et van.",
         "areaServed": [
           {
@@ -33,12 +39,13 @@
           },
           {
             "@type": "AdministrativeArea",
-            "name": "Île-de-France (Banlieue parisienne)"
+            "name": "Île-de-France"
           }
         ],
         "provider": {
           "@type": "LocalBusiness",
           "name": "Taxi Paris & Banlieue 24/7",
+          "url": "https://www.taxi2paris.fr/",
           "telephone": "+33159176161",
           "openingHours": "Mo-Su 00:00-23:59",
           "address": {
@@ -46,25 +53,7 @@
             "addressLocality": "Paris",
             "addressCountry": "FR"
           }
-        },
-        "potentialAction": [
-          {
-            "@type": "ReserveAction",
-            "name": "Réservez maintenant",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "/#reservation"
-            }
-          },
-          {
-            "@type": "CommunicateAction",
-            "name": "Appelez maintenant",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "tel:+33159176161"
-            }
-          }
-        ]
+        }
       }
     </script>
 
@@ -74,14 +63,18 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F5B82E'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='34' fill='%230F1115'%3ET%3C/text%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo-taxi-paris-1200x1200.png" />
   </head>
-  <body class="bg-[#0F1115] text-white antialiased">
+  <body class="bg-[#0B0D11] text-white antialiased">
     <div id="app"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: sans-serif; color: #fff; background: #0B0D11;">
+        <h1>Taxi Paris &amp; Banlieue 24/7</h1>
+        <p>Service de réservation de Taxi à Paris, Île-de-France, Gares et Aéroports CDG / Orly.</p>
+        <p>Téléphone direct : <a href="tel:+33159176161" style="color: #F7BE27;">01 59 17 61 61</a></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

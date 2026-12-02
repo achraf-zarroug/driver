@@ -1,22 +1,60 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import {
   VEHICLES,
   HERO_IMAGE,
+  LOGO_IMAGE,
   PHONE_DISPLAY,
   PHONE_TEL_URL,
+  LEGAL_INFO,
   buildWhatsAppUrl,
 } from './config/booking'
 
+const defaultPickupDateObj = new Date(
+  Math.ceil((Date.now() + 15 * 60 * 1000) / (5 * 60 * 1000)) * (5 * 60 * 1000)
+)
+
+function formatIsoDate(dateObj) {
+  const y = dateObj.getFullYear()
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0')
+  const d = String(dateObj.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function formatTimeHm(dateObj) {
+  const h = String(dateObj.getHours()).padStart(2, '0')
+  const min = String(dateObj.getMinutes()).padStart(2, '0')
+  return `${h}:${min}`
+}
+
+const todayIso = formatIsoDate(new Date())
+
 const form = ref({
   clientName: '',
+  clientPhone: '',
   pickupAddress: '',
   dropoffAddress: '',
+  pickupDate: formatIsoDate(defaultPickupDateObj),
+  pickupTime: formatTimeHm(defaultPickupDateObj),
   vehicleId: 'normale',
 })
 
 const clientNameInput = ref(null)
 const errorMsg = ref('')
+const showLegalModal = ref(false)
+
+const isFormValid = computed(() => {
+  return (
+    form.value.clientName.trim().length >= 2 &&
+    form.value.clientPhone.trim().length >= 6 &&
+    form.value.pickupAddress.trim().length >= 3 &&
+    form.value.dropoffAddress.trim().length >= 3 &&
+    Boolean(form.value.pickupDate) &&
+    Boolean(form.value.pickupTime)
+  )
+})
+
+const whatsappBookingHref = computed(() => buildWhatsAppUrl(form.value))
 
 function goToBookingForm(vehicleId = null) {
   if (vehicleId) {
@@ -26,14 +64,13 @@ function goToBookingForm(vehicleId = null) {
   setTimeout(() => clientNameInput.value?.focus(), 400)
 }
 
-function submitWhatsApp() {
-  if (!form.value.clientName.trim() || !form.value.pickupAddress.trim() || !form.value.dropoffAddress.trim()) {
-    errorMsg.value = 'Veuillez renseigner votre nom, l’adresse de récupération et la destination.'
+function handleWhatsAppClick(event) {
+  if (!isFormValid.value) {
+    event.preventDefault()
+    errorMsg.value = 'Veuillez renseigner votre nom, votre numéro de téléphone, les adresses ainsi que la date et l’heure.'
     return
   }
   errorMsg.value = ''
-  const url = buildWhatsAppUrl(form.value)
-  window.open(url, '_blank', 'noopener,noreferrer')
 }
 </script>
 
@@ -42,14 +79,20 @@ function submitWhatsApp() {
     <!-- Header Taxi Paris & Banlieue -->
     <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0B0D11]/90 backdrop-blur-xl">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-        <a href="#" class="flex items-center gap-2.5 group">
-          <span class="inline-flex items-center gap-1.5 rounded-md bg-[#F7BE27] px-2.5 py-1 text-xs font-extrabold tracking-widest text-[#0B0D11] shadow-[0_0_18px_rgba(247,190,39,0.35)]">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-            TAXI
-          </span>
-          <span class="text-base font-extrabold tracking-tight text-white sm:text-lg">
-            Paris &amp; Banlieue
-          </span>
+        <a href="#" class="flex items-center gap-3">
+          <img
+            :src="LOGO_IMAGE"
+            alt="Logo Taxi Paris & Banlieue"
+            class="h-10 w-10 rounded-xl border border-[#F7BE27]/40 object-cover shadow-[0_0_18px_rgba(247,190,39,0.25)]"
+          />
+          <div class="flex flex-col leading-none">
+            <span class="text-base font-extrabold tracking-tight text-white sm:text-lg">
+              TAXI <span class="text-[#F7BE27]">Paris</span>
+            </span>
+            <span class="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              Paris &amp; Banlieue 24/7
+            </span>
+          </div>
         </a>
 
         <!-- Mobile quick phone badge -->
@@ -91,7 +134,6 @@ function submitWhatsApp() {
 
     <!-- Hero + Formulaire de réservation Taxi -->
     <section id="reservation" class="relative overflow-hidden py-12 sm:py-20">
-      <!-- Image de fond + Halo lumineux ambré -->
       <div class="pointer-events-none absolute inset-0">
         <img
           :src="HERO_IMAGE"
@@ -155,27 +197,20 @@ function submitWhatsApp() {
           </div>
         </div>
 
-        <!-- Formulaire essentiel (envoi via WhatsApp uniquement) -->
+        <!-- Formulaire essentiel (lien HTML natif conforme Google Ads, sans redirection JS forcée) -->
         <div id="formulaire" class="lg:col-span-6">
-          <form
-            @submit.prevent="submitWhatsApp"
-            class="overflow-hidden rounded-2xl border border-white/10 bg-white text-[#0B0D11] shadow-[0_25px_70px_rgba(0,0,0,0.55)]"
-          >
-            <!-- Bandeau supérieur jaune taxi -->
+          <div class="overflow-hidden rounded-2xl border border-white/10 bg-white text-[#0B0D11] shadow-[0_25px_70px_rgba(0,0,0,0.55)]">
             <div class="h-1.5 w-full bg-gradient-to-r from-[#F7BE27] via-[#ffd666] to-[#F7BE27]"></div>
 
             <div class="p-6 sm:p-8">
-              <div class="flex items-center justify-between gap-2">
+              <div>
                 <h2 class="text-2xl font-extrabold tracking-tight text-[#0B0D11]">
                   Réservez maintenant
                 </h2>
-                <span class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
-                  Direct WhatsApp
-                </span>
+                <p class="mt-1 text-xs text-slate-500">
+                  Paris, toute Banlieue, Gares SNCF &amp; Aéroports CDG / Orly
+                </p>
               </div>
-              <p class="mt-1 text-xs text-slate-500">
-                Paris, toute Banlieue, Gares SNCF &amp; Aéroports CDG / Orly
-              </p>
 
               <!-- Choix de la gamme -->
               <div class="mt-5">
@@ -206,26 +241,47 @@ function submitWhatsApp() {
                 </div>
               </div>
 
-              <!-- Champs demandés avec icônes claires -->
+              <!-- Champs demandés -->
               <div class="mt-5 space-y-4">
-                <div>
-                  <label for="clientName" class="mb-1.5 block text-xs font-bold text-slate-800">
-                    Nom du client <span class="text-red-500">*</span>
-                  </label>
-                  <div class="flex items-center gap-2.5 rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-3 transition-all focus-within:border-[#0B0D11] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#F7BE27]/50">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0 text-slate-400">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                    <input
-                      id="clientName"
-                      ref="clientNameInput"
-                      v-model="form.clientName"
-                      type="text"
-                      required
-                      placeholder="Ex. Karim Benali"
-                      class="w-full bg-transparent text-sm text-[#0B0D11] placeholder-slate-400 outline-none"
-                    />
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label for="clientName" class="mb-1.5 block text-xs font-bold text-slate-800">
+                      Nom du client <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex items-center gap-2.5 rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-3 transition-all focus-within:border-[#0B0D11] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#F7BE27]/50">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0 text-slate-400">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      <input
+                        id="clientName"
+                        ref="clientNameInput"
+                        v-model="form.clientName"
+                        type="text"
+                        autocomplete="name"
+                        placeholder="Ex. Karim Benali"
+                        class="w-full bg-transparent text-sm text-[#0B0D11] placeholder-slate-400 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="clientPhone" class="mb-1.5 block text-xs font-bold text-slate-800">
+                      Téléphone du client <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex items-center gap-2.5 rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-3 transition-all focus-within:border-[#0B0D11] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#F7BE27]/50">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-slate-400">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                      <input
+                        id="clientPhone"
+                        v-model="form.clientPhone"
+                        type="tel"
+                        autocomplete="tel"
+                        placeholder="Ex. 06 12 34 56 78"
+                        class="w-full bg-transparent text-sm text-[#0B0D11] placeholder-slate-400 outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -239,7 +295,6 @@ function submitWhatsApp() {
                       id="pickupAddress"
                       v-model="form.pickupAddress"
                       type="text"
-                      required
                       placeholder="Ex. Gare du Nord, Boulogne, Créteil, CDG..."
                       class="w-full bg-transparent text-sm text-[#0B0D11] placeholder-slate-400 outline-none"
                     />
@@ -256,10 +311,51 @@ function submitWhatsApp() {
                       id="dropoffAddress"
                       v-model="form.dropoffAddress"
                       type="text"
-                      required
                       placeholder="Ex. Paris Centre, Versailles, La Défense, Orly..."
                       class="w-full bg-transparent text-sm text-[#0B0D11] placeholder-slate-400 outline-none"
                     />
+                  </div>
+                </div>
+
+                <!-- Date et Heure de récupération -->
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label for="pickupDate" class="mb-1.5 block text-xs font-bold text-slate-800">
+                      Date de récupération <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex items-center gap-2.5 rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-3 transition-all focus-within:border-[#0B0D11] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#F7BE27]/50">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0 text-slate-400">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <input
+                        id="pickupDate"
+                        v-model="form.pickupDate"
+                        :min="todayIso"
+                        type="date"
+                        class="w-full bg-transparent text-sm text-[#0B0D11] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="pickupTime" class="mb-1.5 block text-xs font-bold text-slate-800">
+                      Heure de récupération <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex items-center gap-2.5 rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-3 transition-all focus-within:border-[#0B0D11] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#F7BE27]/50">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0 text-slate-400">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <input
+                        id="pickupTime"
+                        v-model="form.pickupTime"
+                        type="time"
+                        class="w-full bg-transparent text-sm text-[#0B0D11] outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -268,20 +364,22 @@ function submitWhatsApp() {
                 {{ errorMsg }}
               </p>
 
-              <!-- Envoi WhatsApp (uniquement pour le formulaire) -->
-              <button
-                type="submit"
-                class="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#1EA952] px-5 py-4 text-sm font-extrabold text-white shadow-[0_10px_25px_rgba(30,169,82,0.28)] transition-all hover:bg-[#178B43] hover:-translate-y-0.5 cursor-pointer"
+              <!-- Bouton Réservez (sans mention ni logo WhatsApp) -->
+              <a
+                :href="isFormValid ? whatsappBookingHref : '#formulaire'"
+                :target="isFormValid ? '_blank' : undefined"
+                :rel="isFormValid ? 'noopener noreferrer' : undefined"
+                @click="handleWhatsAppClick"
+                class="mt-6 flex w-full items-center justify-center rounded-xl bg-[#F7BE27] px-5 py-4 text-sm font-extrabold uppercase tracking-wider text-[#0B0D11] shadow-[0_10px_25px_rgba(247,190,39,0.3)] transition-all hover:bg-[#ffd04d] hover:-translate-y-0.5 cursor-pointer"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5">
-                  <path
-                    d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.33.16 11.9c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.46 4.45-9.9 9.92-9.9 2.65 0 5.14 1.03 7.01 2.91a9.84 9.84 0 0 1 2.9 7c0 5.46-4.45 9.9-9.91 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"
-                  />
-                </svg>
-                <span>Envoyer la réservation sur WhatsApp</span>
-              </button>
+                Réservez
+              </a>
+
+              <p class="mt-3 text-center text-[11px] text-slate-400">
+                Service disponible 24h/24 &amp; 7j/7 · Réponse immédiate.
+              </p>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </section>
@@ -315,9 +413,6 @@ function submitWhatsApp() {
                 loading="lazy"
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <span class="absolute left-3 top-3 rounded-full bg-[#0B0D11]/80 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                {{ vehicle.seats.split('·')[0].trim() }}
-              </span>
             </div>
 
             <div class="flex flex-1 flex-col justify-between p-6">
@@ -345,10 +440,29 @@ function submitWhatsApp() {
       </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="border-t border-white/10 bg-[#0B0D11] py-8 text-center text-xs text-slate-400">
+    <!-- Footer + Mentions Légales & Confidentialité (requis par Google Ads) -->
+    <footer class="border-t border-white/10 bg-[#0B0D11] py-8 text-xs text-slate-400">
       <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 sm:flex-row">
-        <p>Taxi Paris &amp; Banlieue 24/7 — Tout Paris, Île-de-France, Gares &amp; Aéroports CDG / Orly</p>
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <img
+            :src="LOGO_IMAGE"
+            alt="Logo Taxi Paris"
+            class="hidden h-9 w-9 rounded-lg border border-white/15 object-cover sm:block"
+          />
+          <div>
+            <p class="font-semibold text-slate-300">
+              {{ LEGAL_INFO.companyName }} — Service 24h/24 Paris, Île-de-France, Gares &amp; Aéroports
+            </p>
+            <button
+              type="button"
+              @click="showLegalModal = !showLegalModal"
+              class="mt-1 text-[11px] text-slate-400 underline hover:text-white cursor-pointer"
+            >
+              Mentions légales &amp; Politique de confidentialité
+            </button>
+          </div>
+        </div>
+
         <div class="flex items-center gap-6 font-bold text-white">
           <a :href="PHONE_TEL_URL" class="text-white hover:text-[#F7BE27] transition-colors">
             Appelez maintenant : {{ PHONE_DISPLAY }}
@@ -358,9 +472,25 @@ function submitWhatsApp() {
           </a>
         </div>
       </div>
+
+      <!-- Bloc Mentions Légales & RGPD dépliable -->
+      <div v-if="showLegalModal" class="mx-auto mt-6 max-w-6xl px-5">
+        <div class="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-left text-xs leading-relaxed text-slate-300">
+          <p class="font-bold text-white">Mentions légales &amp; Confidentialité (RGPD)</p>
+          <p class="mt-2">
+            <strong>Éditeur du site :</strong> {{ LEGAL_INFO.companyName }} ({{ LEGAL_INFO.domain }}) — Téléphone : {{ LEGAL_INFO.contactPhone }}.
+          </p>
+          <p class="mt-1">
+            <strong>Hébergement :</strong> {{ LEGAL_INFO.host }}.
+          </p>
+          <p class="mt-1">
+            <strong>Protection des données :</strong> Ce site n’utilise aucun cookie publicitaire tiers et ne stocke aucune donnée personnelle en base de données. Les informations saisies dans le formulaire (nom, téléphone, date/heure et adresses) servent uniquement à transmettre votre demande de course.
+          </p>
+        </div>
+      </div>
     </footer>
 
-    <!-- Barre fixe mobile (Appel téléphonique direct + Réservation) -->
+    <!-- Barre fixe mobile -->
     <div class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 gap-2.5 border-t border-white/10 bg-[#0B0D11]/95 p-3 backdrop-blur-xl sm:hidden">
       <a
         :href="PHONE_TEL_URL"
